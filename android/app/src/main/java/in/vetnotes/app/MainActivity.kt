@@ -1,4 +1,4 @@
-package in.vetnotes.app
+package `in`.vetnotes.app
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity

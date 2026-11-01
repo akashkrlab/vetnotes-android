@@ -18,7 +18,7 @@ export const ANDROID_FILES: ProjectFile[] = [
     name: 'MainActivity.kt',
     path: 'app/src/main/java/in/vetnotes/app/MainActivity.kt',
     language: 'kotlin',
-    content: `package in.vetnotes.app
+    content: `package \`in\`.vetnotes.app
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
