@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package `in`.vetnotes.app
 
 import android.os.Bundle
@@ -6,7 +8,7 @@ import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
-import androidx.annotation.OptIn
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -86,7 +88,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VetNotesApp() {
     var currentTab by remember { mutableStateOf(NavTab.HOME) }
@@ -855,7 +856,7 @@ fun CourseDetailView(
 // ---------------------------------------------------------
 // 4. VIDEO PLAYER SCREEN (AndroidX Media3 ExoPlayer)
 // ---------------------------------------------------------
-@OptIn(UnstableApi::class)
+@androidx.annotation.OptIn(UnstableApi::class)
 @Composable
 fun VideoPlayerView(
     lesson: VideoLesson,
