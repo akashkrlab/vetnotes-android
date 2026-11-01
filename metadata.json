@@ -1,0 +1,6 @@
+{
+  "name": "VetNotes - BVSc Video Learning",
+  "description": "Professional Android video learning platform for BVSc veterinary students in India with structured courses, video player, downloadable notes, quizzes, and progress tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

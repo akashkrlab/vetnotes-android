@@ -1,0 +1,90 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (request.auth.token.email == 'akashkrji44@gmail.com' || exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.fullName is string && data.fullName.size() <= 100 &&
+             data.email is string && data.email.size() <= 120 &&
+             (!('college' in data) || (data.college is string && data.college.size() <= 150)) &&
+             (!('yearOfStudy' in data) || (data.yearOfStudy is string && data.yearOfStudy.size() <= 30)) &&
+             (!('isPremium' in data) || (data.isPremium is bool)) &&
+             (!('enrolledCourseIds' in data) || (data.enrolledCourseIds is list && data.enrolledCourseIds.size() <= 50));
+    }
+
+    function isValidCourseProgress(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.courseId is string && data.courseId.size() <= 128 &&
+             data.completedLessonIds is list && data.completedLessonIds.size() <= 200 &&
+             (!('lastWatchedLessonId' in data) || (data.lastWatchedLessonId is string && data.lastWatchedLessonId.size() <= 128)) &&
+             (!('lastPlaybackPositionSeconds' in data) || (data.lastPlaybackPositionSeconds is number)) &&
+             (!('percentComplete' in data) || (data.percentComplete is number));
+    }
+
+    function isValidQuizAttempt(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.lessonId is string && data.lessonId.size() <= 128 &&
+             data.score is number &&
+             data.totalQuestions is number &&
+             (!('courseId' in data) || (data.courseId is string && data.courseId.size() <= 128)) &&
+             (!('passed' in data) || (data.passed is bool));
+    }
+
+    // Student Profiles
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(userId) && isValidUserProfile(incoming()) && incoming().userId == request.auth.uid;
+      allow update: if isOwner(userId) && isValidUserProfile(incoming()) && incoming().userId == existing().userId;
+      allow delete: if isAdmin();
+
+      // Student Course Progress
+      match /progress/{courseId} {
+        allow get, list: if isOwner(userId) || isAdmin();
+        allow create, update: if isOwner(userId) && isValidCourseProgress(incoming()) && incoming().userId == userId;
+        allow delete: if isOwner(userId) || isAdmin();
+      }
+
+      // Quiz attempts
+      match /quizAttempts/{attemptId} {
+        allow get, list: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId) && isValidQuizAttempt(incoming()) && incoming().userId == userId;
+        allow update, delete: if isAdmin();
+      }
+    }
+
+    // Admins collection
+    match /admins/{adminId} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

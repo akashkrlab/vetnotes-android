@@ -1,0 +1,65 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Student profile for BVSc learners",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 120 },
+        "college": { "type": "string", "maxLength": 150 },
+        "yearOfStudy": { "type": "string", "maxLength": 20 },
+        "isPremium": { "type": "boolean" },
+        "enrolledCourseIds": { "type": "array" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["userId", "fullName", "email"]
+    },
+    "CourseProgress": {
+      "title": "CourseProgress",
+      "description": "Tracks student progress across lessons and playback positions",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "completedLessonIds": { "type": "array" },
+        "lastWatchedLessonId": { "type": "string", "maxLength": 128 },
+        "lastPlaybackPositionSeconds": { "type": "number" },
+        "percentComplete": { "type": "number" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["userId", "courseId", "completedLessonIds"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Records student performance on lesson MCQ quizzes",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "lessonId": { "type": "string", "maxLength": 128 },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "score": { "type": "number" },
+        "totalQuestions": { "type": "number" },
+        "passed": { "type": "boolean" },
+        "timestamp": { "type": "string" }
+      },
+      "required": ["userId", "lessonId", "score", "totalQuestions"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "User profile with academic details"
+    },
+    "/users/{userId}/progress/{courseId}": {
+      "schema": { "$ref": "CourseProgress" },
+      "description": "Student progress and lesson watch history"
+    },
+    "/users/{userId}/quizAttempts/{attemptId}": {
+      "schema": { "$ref": "QuizAttempt" },
+      "description": "Quiz attempt records"
+    }
+  }
+}
